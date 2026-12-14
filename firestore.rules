@@ -1,0 +1,315 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'yuva78774@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- VALIDATION BLUEPRINTS ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.preferredCity is string && data.preferredCity.size() >= 1 && data.preferredCity.size() <= 50 &&
+             data.preferredLanguage in ['en', 'ta'] &&
+             data.darkThemeEnabled is bool &&
+             data.favoritePurity in ['24K', '22K', '18K', '14K'] &&
+             data.calculationCount is int && data.calculationCount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedCalculation(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             data.metalType in ['GOLD', 'SILVER'] &&
+             data.purity in ['24K', '22K', '18K', '14K', '999', '925'] &&
+             data.weightGrams is number && data.weightGrams > 0 && data.weightGrams <= 100000 &&
+             data.ratePerGram is number && data.ratePerGram >= 0 && data.ratePerGram <= 1000000 &&
+             data.makingChargeType in ['PERCENTAGE', 'FIXED'] &&
+             data.makingChargeInput is number && data.makingChargeInput >= 0 && data.makingChargeInput <= 10000000 &&
+             data.makingChargeAmount is number && data.makingChargeAmount >= 0 &&
+             data.wastagePercentage is number && data.wastagePercentage >= 0 && data.wastagePercentage <= 100 &&
+             data.wastageAmount is number && data.wastageAmount >= 0 &&
+             data.stoneCharges is number && data.stoneCharges >= 0 && data.stoneCharges <= 10000000 &&
+             data.gstPercentage is number && data.gstPercentage >= 0 && data.gstPercentage <= 50 &&
+             data.gstAmount is number && data.gstAmount >= 0 &&
+             data.metalValue is number && data.metalValue >= 0 &&
+             data.subtotal is number && data.subtotal >= 0 &&
+             data.finalPrice is number && data.finalPrice >= 0 &&
+             (!('shopName' in data) || (data.shopName is string && data.shopName.size() <= 80)) &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidShopQuotation(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.shopName is string && data.shopName.size() >= 1 && data.shopName.size() <= 80 &&
+             data.itemName is string && data.itemName.size() >= 1 && data.itemName.size() <= 80 &&
+             data.purity in ['24K', '22K', '18K', '14K'] &&
+             data.weightGrams is number && data.weightGrams > 0 && data.weightGrams <= 100000 &&
+             data.ratePerGram is number && data.ratePerGram > 0 && data.ratePerGram <= 1000000 &&
+             data.makingChargeType in ['PERCENTAGE', 'FIXED'] &&
+             data.makingChargeInput is number && data.makingChargeInput >= 0 &&
+             data.makingChargeAmount is number && data.makingChargeAmount >= 0 &&
+             data.wastagePercentage is number && data.wastagePercentage >= 0 && data.wastagePercentage <= 100 &&
+             data.wastageAmount is number && data.wastageAmount >= 0 &&
+             data.stoneCharges is number && data.stoneCharges >= 0 &&
+             data.gstPercentage is number && data.gstPercentage >= 0 && data.gstPercentage <= 50 &&
+             data.gstAmount is number && data.gstAmount >= 0 &&
+             data.finalPrice is number && data.finalPrice >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPriceAlert(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.metalType in ['GOLD', 'SILVER'] &&
+             data.purity in ['24K', '22K', '18K', '999'] &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 50 &&
+             data.targetRatePerGram is number && data.targetRatePerGram > 0 && data.targetRatePerGram <= 1000000 &&
+             data.direction in ['BELOW', 'ABOVE'] &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMarketConfig(data) {
+      return data.defaultGstPercent is number && data.defaultGstPercent >= 0 && data.defaultGstPercent <= 50 &&
+             data.defaultMakingPercent is number && data.defaultMakingPercent >= 0 && data.defaultMakingPercent <= 100 &&
+             data.defaultWastagePercent is number && data.defaultWastagePercent >= 0 && data.defaultWastagePercent <= 100 &&
+             data.spotApiEnabled is bool &&
+             data.spotApiProvider is string && data.spotApiProvider.size() >= 1 && data.spotApiProvider.size() <= 80 &&
+             data.importDutyFactor is number && data.importDutyFactor >= 0.5 && data.importDutyFactor <= 2.0 &&
+             data.adminOverrideActive is bool &&
+             data.overrideGold24kPerGram is number && data.overrideGold24kPerGram >= 0 && data.overrideGold24kPerGram <= 1000000 &&
+             data.overrideGold22kPerGram is number && data.overrideGold22kPerGram >= 0 && data.overrideGold22kPerGram <= 1000000 &&
+             data.overrideGold18kPerGram is number && data.overrideGold18kPerGram >= 0 && data.overrideGold18kPerGram <= 1000000 &&
+             data.overrideSilverPerGram is number && data.overrideSilverPerGram >= 0 && data.overrideSilverPerGram <= 100000 &&
+             data.rateSourceNote is string && data.rateSourceNote.size() <= 120 &&
+             data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128 &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSupportedCity(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 50 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 50 &&
+             data.premiumPerGram24k is number && data.premiumPerGram24k >= -1000 && data.premiumPerGram24k <= 5000 &&
+             data.silverPremiumPerGram is number && data.silverPremiumPerGram >= -500 && data.silverPremiumPerGram <= 500 &&
+             data.active is bool &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- COLLECTIONS ---
+
+    // 1. Admins registry (read own doc or admin; writes only via Firebase Console)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if false;
+    }
+
+    // 2. User profiles (PII isolated to owner or admin)
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'preferredCity', 'preferredLanguage', 'darkThemeEnabled', 'favoritePurity', 'calculationCount', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'preferredCity', 'preferredLanguage', 'darkThemeEnabled', 'favoritePurity', 'calculationCount', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt && (
+                         (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'preferredCity', 'preferredLanguage', 'darkThemeEnabled', 'favoritePurity', 'calculationCount', 'updatedAt'])) ||
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['preferredCity', 'preferredLanguage', 'darkThemeEnabled', 'updatedAt']))
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // 2a. Saved calculations subcollection
+      match /calculations/{calcId} {
+        allow get, delete: if isOwner(userId) && isValidId(userId) && isValidId(calcId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(calcId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'title', 'metalType', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'metalValue', 'subtotal', 'finalPrice', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'title', 'metalType', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'metalValue', 'subtotal', 'finalPrice', 'shopName', 'notes',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidSavedCalculation(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(calcId) &&
+                         isValidSavedCalculation(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'metalType', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'metalValue', 'subtotal', 'finalPrice', 'shopName', 'notes',
+                           'updatedAt'
+                         ]);
+      }
+
+      // 2b. Shop quotations for comparison
+      match /quotations/{quoteId} {
+        allow get, delete: if isOwner(userId) && isValidId(userId) && isValidId(quoteId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(quoteId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll([
+                           'userId', 'shopName', 'itemName', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'finalPrice', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'shopName', 'itemName', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'finalPrice', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidShopQuotation(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(quoteId) &&
+                         isValidShopQuotation(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'shopName', 'itemName', 'purity', 'weightGrams', 'ratePerGram',
+                           'makingChargeType', 'makingChargeInput', 'makingChargeAmount',
+                           'wastagePercentage', 'wastageAmount', 'stoneCharges', 'gstPercentage',
+                           'gstAmount', 'finalPrice', 'updatedAt'
+                         ]);
+      }
+
+      // 2c. Price alerts subcollection
+      match /alerts/{alertId} {
+        allow get, delete: if isOwner(userId) && isValidId(userId) && isValidId(alertId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(alertId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'metalType', 'purity', 'city', 'targetRatePerGram', 'direction', 'active', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'metalType', 'purity', 'city', 'targetRatePerGram', 'direction', 'active', 'createdAt', 'updatedAt']) &&
+                         isValidPriceAlert(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(alertId) &&
+                         isValidPriceAlert(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['metalType', 'purity', 'city', 'targetRatePerGram', 'direction', 'active', 'updatedAt']);
+      }
+    }
+
+    // 3. Global market & calculation configuration (public to signed-in users, admin-writable)
+    match /app_config/{configId} {
+      allow get: if isSignedIn() && isValidId(configId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(configId) &&
+                       incoming().keys().hasAll([
+                         'defaultGstPercent', 'defaultMakingPercent', 'defaultWastagePercent',
+                         'spotApiEnabled', 'spotApiProvider', 'importDutyFactor',
+                         'adminOverrideActive', 'overrideGold24kPerGram', 'overrideGold22kPerGram',
+                         'overrideGold18kPerGram', 'overrideSilverPerGram', 'rateSourceNote',
+                         'updatedBy', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'defaultGstPercent', 'defaultMakingPercent', 'defaultWastagePercent',
+                         'spotApiEnabled', 'spotApiProvider', 'importDutyFactor',
+                         'adminOverrideActive', 'overrideGold24kPerGram', 'overrideGold22kPerGram',
+                         'overrideGold18kPerGram', 'overrideSilverPerGram', 'rateSourceNote',
+                         'updatedBy', 'updatedAt'
+                       ]) &&
+                       isValidMarketConfig(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(configId) &&
+                       isValidMarketConfig(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'defaultGstPercent', 'defaultMakingPercent', 'defaultWastagePercent',
+                         'spotApiEnabled', 'spotApiProvider', 'importDutyFactor',
+                         'adminOverrideActive', 'overrideGold24kPerGram', 'overrideGold22kPerGram',
+                         'overrideGold18kPerGram', 'overrideSilverPerGram', 'rateSourceNote',
+                         'updatedBy', 'updatedAt'
+                       ]);
+      allow delete: if isAdmin() && isValidId(configId);
+    }
+
+    // 4. Supported cities (readable by signed-in users, managed by admins)
+    match /cities/{cityId} {
+      allow get: if isSignedIn() && isValidId(cityId);
+      allow list: if isSignedIn();
+      allow create: if isAdmin() &&
+                       isValidId(cityId) &&
+                       incoming().keys().hasAll(['name', 'state', 'premiumPerGram24k', 'silverPremiumPerGram', 'active', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['name', 'state', 'premiumPerGram24k', 'silverPremiumPerGram', 'active', 'updatedAt']) &&
+                       isValidSupportedCity(incoming());
+      allow update: if isAdmin() &&
+                       isValidId(cityId) &&
+                       isValidSupportedCity(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['name', 'state', 'premiumPerGram24k', 'silverPremiumPerGram', 'active', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(cityId);
+    }
+  }
+}

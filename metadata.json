@@ -1,0 +1,6 @@
+{
+  "name": "GoldMate",
+  "description": "Smart Jewellery Calculator, Live Gold & Silver Rate Tracker, Purity Converter, and Quotation Comparison App for India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

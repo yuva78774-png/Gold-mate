@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated GoldMate user preferences and usage metrics.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Display name" },
+        "email": { "type": "string", "description": "User email address" },
+        "preferredCity": { "type": "string", "description": "Preferred Indian city for rates" },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ta"], "description": "Language code" },
+        "darkThemeEnabled": { "type": "boolean", "description": "Theme preference" },
+        "favoritePurity": { "type": "string", "enum": ["24K", "22K", "18K", "14K"], "description": "Favourite gold purity" },
+        "calculationCount": { "type": "integer", "description": "Total saved calculations count" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server creation timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server update timestamp" }
+      },
+      "required": ["userId", "displayName", "preferredCity", "preferredLanguage", "darkThemeEnabled", "favoritePurity", "calculationCount", "createdAt", "updatedAt"]
+    },
+    "SavedCalculation": {
+      "title": "SavedCalculation",
+      "description": "Saved gold or silver jewellery calculation breakdown.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "metalType": { "type": "string", "enum": ["GOLD", "SILVER"] },
+        "purity": { "type": "string", "enum": ["24K", "22K", "18K", "14K", "999", "925"] },
+        "weightGrams": { "type": "number" },
+        "ratePerGram": { "type": "number" },
+        "makingChargeType": { "type": "string", "enum": ["PERCENTAGE", "FIXED"] },
+        "makingChargeInput": { "type": "number" },
+        "makingChargeAmount": { "type": "number" },
+        "wastagePercentage": { "type": "number" },
+        "wastageAmount": { "type": "number" },
+        "stoneCharges": { "type": "number" },
+        "gstPercentage": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "metalValue": { "type": "number" },
+        "subtotal": { "type": "number" },
+        "finalPrice": { "type": "number" },
+        "shopName": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "title", "metalType", "purity", "weightGrams", "ratePerGram",
+        "makingChargeType", "makingChargeInput", "makingChargeAmount",
+        "wastagePercentage", "wastageAmount", "stoneCharges", "gstPercentage",
+        "gstAmount", "metalValue", "subtotal", "finalPrice", "createdAt", "updatedAt"
+      ]
+    },
+    "ShopQuotation": {
+      "title": "ShopQuotation",
+      "description": "Jewellery quotation from a shop for multi-shop comparison.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "shopName": { "type": "string" },
+        "itemName": { "type": "string" },
+        "purity": { "type": "string", "enum": ["24K", "22K", "18K", "14K"] },
+        "weightGrams": { "type": "number" },
+        "ratePerGram": { "type": "number" },
+        "makingChargeType": { "type": "string", "enum": ["PERCENTAGE", "FIXED"] },
+        "makingChargeInput": { "type": "number" },
+        "makingChargeAmount": { "type": "number" },
+        "wastagePercentage": { "type": "number" },
+        "wastageAmount": { "type": "number" },
+        "stoneCharges": { "type": "number" },
+        "gstPercentage": { "type": "number" },
+        "gstAmount": { "type": "number" },
+        "finalPrice": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "shopName", "itemName", "purity", "weightGrams", "ratePerGram",
+        "makingChargeType", "makingChargeInput", "makingChargeAmount",
+        "wastagePercentage", "wastageAmount", "stoneCharges", "gstPercentage",
+        "gstAmount", "finalPrice", "createdAt", "updatedAt"
+      ]
+    },
+    "PriceAlert": {
+      "title": "PriceAlert",
+      "description": "User target gold or silver rate alert.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "metalType": { "type": "string", "enum": ["GOLD", "SILVER"] },
+        "purity": { "type": "string", "enum": ["24K", "22K", "18K", "999"] },
+        "city": { "type": "string" },
+        "targetRatePerGram": { "type": "number" },
+        "direction": { "type": "string", "enum": ["BELOW", "ABOVE"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "metalType", "purity", "city", "targetRatePerGram", "direction", "active", "createdAt", "updatedAt"]
+    },
+    "MarketConfig": {
+      "title": "MarketConfig",
+      "description": "Admin-managed calculation defaults, API settings, and verified rate overrides.",
+      "type": "object",
+      "properties": {
+        "defaultGstPercent": { "type": "number" },
+        "defaultMakingPercent": { "type": "number" },
+        "defaultWastagePercent": { "type": "number" },
+        "spotApiEnabled": { "type": "boolean" },
+        "spotApiProvider": { "type": "string" },
+        "importDutyFactor": { "type": "number" },
+        "adminOverrideActive": { "type": "boolean" },
+        "overrideGold24kPerGram": { "type": "number" },
+        "overrideGold22kPerGram": { "type": "number" },
+        "overrideGold18kPerGram": { "type": "number" },
+        "overrideSilverPerGram": { "type": "number" },
+        "rateSourceNote": { "type": "string" },
+        "updatedBy": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "defaultGstPercent", "defaultMakingPercent", "defaultWastagePercent",
+        "spotApiEnabled", "spotApiProvider", "importDutyFactor",
+        "adminOverrideActive", "overrideGold24kPerGram", "overrideGold22kPerGram",
+        "overrideGold18kPerGram", "overrideSilverPerGram", "rateSourceNote",
+        "updatedBy", "updatedAt"
+      ]
+    },
+    "SupportedCity": {
+      "title": "SupportedCity",
+      "description": "Supported Indian city with local bullion adjustment.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "state": { "type": "string" },
+        "premiumPerGram24k": { "type": "number" },
+        "silverPremiumPerGram": { "type": "number" },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "state", "premiumPerGram24k", "silverPremiumPerGram", "active", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile preferences and usage counter"
+    },
+    "/users/{userId}/calculations/{calcId}": {
+      "schema": { "$ref": "#/entities/SavedCalculation" },
+      "description": "Saved jewellery price calculations"
+    },
+    "/users/{userId}/quotations/{quoteId}": {
+      "schema": { "$ref": "#/entities/ShopQuotation" },
+      "description": "Shop quotations for jewellery price comparison"
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/PriceAlert" },
+      "description": "User-configured gold and silver price alerts"
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/MarketConfig" },
+      "description": "Global admin-controlled market, API, and GST defaults"
+    },
+    "/cities/{cityId}": {
+      "schema": { "$ref": "#/entities/SupportedCity" },
+      "description": "Supported Indian cities and bullion premiums"
+    }
+  }
+}

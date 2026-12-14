@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Top crown star -->
+    <path
+        android:pathData="M54,23L56.5,28.5L62,31L56.5,33.5L54,39L51.5,33.5L46,31L51.5,28.5Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="62"
+                android:endY="39"
+                android:startX="46"
+                android:startY="23"
+                android:type="linear">
+                <item android:color="#FFF3C4" android:offset="0.0" />
+                <item android:color="#D4AF37" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Faceted gold diamond / bullion crest -->
+    <path
+        android:pathData="M35,44L73,44L82,57L54,84L26,57Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="82"
+                android:endY="84"
+                android:startX="26"
+                android:startY="44"
+                android:type="linear">
+                <item android:color="#F6E27A" android:offset="0.0" />
+                <item android:color="#D4AF37" android:offset="0.55" />
+                <item android:color="#9B7718" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Inner dark facet for crisp G/jewel depth -->
+    <path
+        android:fillColor="#141311"
+        android:pathData="M42,49L66,49L72,57L54,75L36,57Z" />
+    <!-- Inner gold bullion bar core -->
+    <path
+        android:fillColor="#F0CE69"
+        android:pathData="M46,54L62,54L65,58L54,69L43,58Z" />
+</vector>
